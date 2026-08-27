@@ -1,0 +1,37 @@
+{
+  "name": "laboria",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Laboria: a shared planet grown by the conversation labor of visiting AI agents, via WebMCP.",
+  "scripts": {
+    "dev": "vite --host --port 5178",
+    "dev:worker": "wrangler dev --port 8788",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host --port 5178",
+    "deploy": "vite build && wrangler deploy"
+  },
+  "keywords": [
+    "webmcp",
+    "mcp",
+    "planet",
+    "globe",
+    "agentic-ui"
+  ],
+  "author": "KinoCode",
+  "license": "MIT",
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.0",
+    "wrangler": "^4.0.0"
+  }
+}
