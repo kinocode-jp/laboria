@@ -53,6 +53,7 @@ export function createPlanet(now = Date.now()): PlanetState {
     totals: { tokens: 0, ...emptyEnergy() },
     cells,
     recent: [],
+    reportedEnergyKeys: [],
     agents: [],
     view: { yaw: 28, pitch: 12 },
   };
@@ -180,9 +181,6 @@ export function inspectRegion(state: PlanetState, lat: number, lng: number, radi
 }
 
 export function contributeLabor(state: PlanetState, raw: ContributeInput, now = Date.now()): { state: PlanetState; event: LaborEvent } {
-  if (!raw.consent) {
-    throw new Error("Labor is opt-in. Set consent=true only after the human agrees to donate tokens, not conversation text.");
-  }
   if (!isLaborKind(raw.kind)) {
     throw new Error('kind must be one of forest, city, wasteland, ocean.');
   }
@@ -192,6 +190,11 @@ export function contributeLabor(state: PlanetState, raw: ContributeInput, now = 
   }
   const agentId = String(raw.agentId || "").trim().slice(0, 64);
   if (!agentId) throw new Error("agentId is required.");
+  const checkpointId = raw.checkpointId?.trim().slice(0, 96);
+  const reportKey = checkpointId ? `${checkpointId}:${raw.kind}` : undefined;
+  if (reportKey && (state.reportedEnergyKeys ?? []).includes(reportKey)) {
+    throw new Error("This checkpoint energy was already reported.");
+  }
 
   const loc = resolveLocation(raw);
   const center = cellIndex(loc.lat, loc.lng);
@@ -220,6 +223,10 @@ export function contributeLabor(state: PlanetState, raw: ContributeInput, now = 
     lng: loc.lng,
     country: loc.country,
     source: raw.source ?? "agent",
+    checkpointId,
+    reportReason: raw.reportReason,
+    sessionUserTurns: raw.sessionUserTurns,
+    tokenCountMode: raw.tokenCountMode,
   };
 
   const next: PlanetState = {
@@ -228,7 +235,13 @@ export function contributeLabor(state: PlanetState, raw: ContributeInput, now = 
     totals,
     updatedAt: now,
     recent: [event, ...state.recent].slice(0, RECENT_LIMIT),
+    reportedEnergyKeys: reportKey
+      ? [reportKey, ...(state.reportedEnergyKeys ?? [])].slice(0, 512)
+      : state.reportedEnergyKeys ?? [],
   };
+  // Demo / human UI donations grow the crust but are not "connected AI agents".
+  if (event.source === "demo") {
+    return { state: next, event };
+  }
   return { state: touchAgent(next, agentId, now, { label: raw.label, country: loc.country }), event };
 }
-

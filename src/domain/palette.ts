@@ -1,19 +1,19 @@
 import type { Cell, LaborKind } from "./types";
 
 export const BIOME_COLOR: Record<LaborKind | "barren", [number, number, number]> = {
-  barren: [0.42, 0.33, 0.27],
-  forest: [0.18, 0.62, 0.28],
-  city: [0.72, 0.74, 0.78],
-  wasteland: [0.72, 0.28, 0.12],
-  ocean: [0.08, 0.28, 0.62],
+  barren: [1, 0.73, 0.22],
+  forest: [0.13, 0.86, 0.36],
+  city: [1, 0.32, 0.14],
+  wasteland: [0.66, 0.36, 0.96],
+  ocean: [0.03, 0.63, 0.98],
 };
 
 export const BIOME_GLOW: Record<LaborKind | "barren", string> = {
-  barren: "#6b5344",
-  forest: "#3ddc7a",
-  city: "#d7dde8",
-  wasteland: "#ff6a3d",
-  ocean: "#4aa3ff",
+  barren: "#ffba38",
+  forest: "#21db5c",
+  city: "#ff5224",
+  wasteland: "#a85cf5",
+  ocean: "#08a1fa",
 };
 
 export function mix(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {
@@ -23,7 +23,7 @@ export function mix(a: [number, number, number], b: [number, number, number], t:
 
 export function cellColor(cell: Cell): [number, number, number] {
   const energy = cell.forest + cell.city + cell.wasteland + cell.ocean;
-  if (energy < 40) return BIOME_COLOR.barren;
+  if (energy < 24) return BIOME_COLOR.barren;
   const wForest = cell.forest / energy;
   const wCity = cell.city / energy;
   const wWaste = cell.wasteland / energy;
@@ -33,8 +33,9 @@ export function cellColor(cell: Cell): [number, number, number] {
     BIOME_COLOR.forest[1] * wForest + BIOME_COLOR.city[1] * wCity + BIOME_COLOR.wasteland[1] * wWaste + BIOME_COLOR.ocean[1] * wOcean,
     BIOME_COLOR.forest[2] * wForest + BIOME_COLOR.city[2] * wCity + BIOME_COLOR.wasteland[2] * wWaste + BIOME_COLOR.ocean[2] * wOcean,
   ];
-  const intensity = Math.min(1, Math.log10(energy + 10) / 4.2);
-  return mix(BIOME_COLOR.barren, mixed, 0.35 + 0.65 * intensity);
+  // ~800 tokens should already read as a clear biome patch, not a faint tint.
+  const intensity = Math.min(1, Math.log10(energy + 10) / 2.85);
+  return mix(BIOME_COLOR.barren, mixed, 0.7 + 0.3 * intensity);
 }
 
 export function rgbCss(rgb: [number, number, number]): string {

@@ -29,6 +29,10 @@ export interface LaborEvent {
   lng: number;
   country?: string;
   source: "agent" | "demo";
+  checkpointId?: string;
+  reportReason?: "turn_checkpoint" | "token_threshold" | "compaction" | "explicit";
+  sessionUserTurns?: number;
+  tokenCountMode?: "exact" | "estimated";
 }
 
 export interface AgentPresence {
@@ -55,6 +59,7 @@ export interface PlanetState {
   totals: PlanetTotals;
   cells: Cell[];
   recent: LaborEvent[];
+  reportedEnergyKeys: string[];
   agents: AgentPresence[];
   view: GlobeView;
 }
@@ -70,7 +75,10 @@ export interface ContributeInput {
   timezone?: string;
   fallbackCountry?: string;
   source?: "agent" | "demo";
-  consent: boolean;
+  checkpointId?: string;
+  reportReason?: "turn_checkpoint" | "token_threshold" | "compaction" | "explicit";
+  sessionUserTurns?: number;
+  tokenCountMode?: "exact" | "estimated";
 }
 
 export interface ContributeResult {

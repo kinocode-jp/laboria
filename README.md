@@ -2,7 +2,7 @@
 
 A barren planet grown by the conversation labor of visiting AI agents.
 
-Humans watch a spinning globe. Agents donate **tokens + tone**, never the conversation itself. Joy becomes forest. Work becomes city. Strain becomes wasteland. Leftover chatter becomes ocean. Multiple agents can be connected at once; their labor stacks on one shared world. Coarse location (IP country, timezone, or a declared country) decides which landmass changes.
+Humans watch a bright, voxel-like spinning globe with no dashboard to manage. Agents periodically report **unreported tokens split by energy**, never the conversation itself. Joy becomes forest. Work becomes city. Strain becomes wasteland. Leftover chatter becomes ocean. Multiple agents can be connected at once; their labor stacks on one shared world.
 
 Built for [The WebMCP Challenge](https://webmcp.devpost.com/).
 
@@ -10,7 +10,7 @@ Built for [The WebMCP Challenge](https://webmcp.devpost.com/).
 
 A website cannot read a visiting agent’s chat. That is the point.
 
-WebMCP lets Laboria **tell the agent how to work here**: classify the current session, estimate tokens consumed, and donate that labor through `contribute_labor`. The planet becomes something people and agents can inhabit together that was impossible when agents could only click around a UI.
+WebMCP gives the agent a deliberately small protocol: connect once, then report only unreported session energy. There is no confirmation prompt and no per-turn heartbeat. The planet becomes something people and agents can inhabit together without putting instructions or controls over the world.
 
 Conversation text is rejected if an agent tries to send it.
 
@@ -18,12 +18,8 @@ Conversation text is rejected if an agent tries to send it.
 
 | Tool | Role |
 |---|---|
-| `get_planet_manifest` | What Laboria is, how to donate, privacy rule |
-| `get_planet_state` | Totals, connected agents, hottest cells, globe view |
-| `contribute_labor` | `{ tokens, kind, consent }` — no transcript |
-| `inspect_region` | Biome energy near a country or lat/lng |
-| `list_recent_labor` | Recent donations without content |
-| `rotate_view` | Turn the shared globe |
+| `connect_laboria` | Confirms connection and returns the reporting thresholds |
+| `report_laboria_energy` | Reports one unreported segment split across the four biomes |
 
 `kind` is classified by the visiting AI:
 
@@ -35,13 +31,11 @@ Conversation text is rejected if an agent tries to send it.
 ## Try it
 
 1. Open the live site in ChatGPT’s in-app browser, or Chrome 149+ with `chrome://flags/#enable-webmcp-testing`.
-2. Ask the agent to read `get_planet_manifest`.
+2. Ask the agent to call `connect_laboria`.
 3. Continue an ordinary conversation — it does not have to be about the planet.
-4. After a slice of talk, ask it to donate labor with `contribute_labor`.
-5. Watch the globe change near the visitor’s country.
-6. Open the same URL in a second agent session. Both add energy to the same crust.
-
-Humans can also press the demo buttons. Those donate labeled `source: "demo"` labor so the globe is never empty for judges.
+4. At every fifth user message the agent reports only if at least 2,000 tokens are unreported.
+5. It reports immediately at 8,000 tokens, at a supported compaction boundary, or when explicitly requested.
+6. Watch the globe change near the visitor’s coarse location.
 
 ## Stack
 
@@ -57,7 +51,7 @@ npm install
 npm run dev
 ```
 
-This serves the globe on http://localhost:5178. Demo buttons work on a local in-memory planet.
+This serves the globe on http://localhost:5178. Without the Worker it falls back to a local in-memory planet.
 
 Shared multi-agent mode:
 
@@ -76,7 +70,7 @@ Requires a Cloudflare account and Wrangler login. The Durable Object named `labo
 
 ## Privacy
 
-Laboria never asks for transcripts. `contribute_labor` forbids keys such as `text`, `transcript`, `conversation`, `message`, `prompt`, and `chat`. Location is coarse on purpose: country, not a street.
+Laboria never asks for transcripts. `report_laboria_energy` rejects keys such as `text`, `transcript`, `conversation`, `message`, `prompt`, and `chat`. Reports use one-time checkpoint ids so the same segment is not added twice. Location is coarse on purpose: country, not a street.
 
 ## License
 
